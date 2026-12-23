@@ -1,0 +1,16 @@
+#!/bin/bash
+# Herdr starts this instead of the shell (default_shell in config.toml), so that every pane has
+# its own memory group: a pane that runs out of memory loses that program, not every session.
+# These are ceilings, not reservations. PANE_MEMORY_MAX and PANE_SWAP_MAX change them.
+shell=${PANE_SHELL:-${SHELL:-/bin/bash}}
+if systemd-run --user --scope --quiet --collect true 2>/dev/null; then
+  total_kb=$(sed -n 's/^MemTotal: *\([0-9]*\) kB/\1/p' /proc/meminfo)
+  group=(--slice=agent-panes.slice --unit="pane-$$-$(date +%s%N)" -p OOMPolicy=continue
+    -p "MemoryMax=${PANE_MEMORY_MAX:-$((total_kb / 2))K}" -p "MemorySwapMax=${PANE_SWAP_MAX:-$((total_kb / 8))K}")
+  # Stopping the service that owns Herdr still closes its panes.
+  owner=$(sed -n 's#^0::.*/\([^/]*\.service\)$#\1#p' /proc/self/cgroup)
+  [ -n "$owner" ] && group+=(-p "PartOf=$owner")
+  exec systemd-run --user --scope --quiet --collect "${group[@]}" -- "$shell" "$@"
+fi
+echo "herdr-pane-shell: no memory group for this pane (systemd-run failed); a runaway here can end every pane" >&2
+exec "$shell" "$@"
