@@ -5,6 +5,9 @@ onboarding = false
 [terminal]
 # Match tmux's -c "#{pane_current_path}" behavior for new panes and tabs.
 new_cwd = "follow"
+# Give each new pane its own memory group, so a runaway ends that program and not every session.
+# The script is in this package (herdr/.local/bin). Herdr can't open panes if it is missing.
+default_shell = "herdr-pane-shell"
 
 [ui]
 # Draw dividers for split panes, but keep the outside pane frame removed.

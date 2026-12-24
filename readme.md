@@ -27,6 +27,11 @@ Depending on the where the file needs to go:
   - installs plugin manager for tmux
 1. `oh-my-posh font install` <- right now kitty using hack
 
+## Herdr
+- `ln_dotfiles.sh` links the config and `~/.local/bin/herdr-pane-shell`, which gives each new pane its own memory group
+  - herdr can't open panes if that script is missing or `~/.local/bin` isn't in PATH
+- the service herdr runs in comes from the `ssh-workspace` repo: `./install.sh server`
+
 ## Hyprland
 1. `scripts/setup_box/install_hyprland_apps.sh`
   - installs the apps for hyprland
